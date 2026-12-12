@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Form Coach">
+<meta name="theme-color" content="#0e100d">
+<title>Form Coach</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e100d;--card:#181b16;--line:#2a2f26;--ink:#f2f5ee;--dim:#9aa392;--lime:#c8ff3d;--amber:#ffc23d;--red:#ff5a4e;
+  --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Barlow Condensed",system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button,label.btn{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px}
+button:focus-visible,label.btn:focus-within,input:focus-visible+span{outline:2px solid var(--lime);outline-offset:2px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;padding:12px 18px;font-weight:600}
+.primary{background:var(--lime);color:#111}
+.ghost{background:var(--card);border:1px solid var(--line)}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* home */
+#home{max-width:640px;margin:0 auto;padding:calc(24px + var(--st)) calc(18px + var(--sr)) calc(32px + var(--sb)) calc(18px + var(--sl))}
+#home h1{font-size:46px;letter-spacing:-.5px}
+#home h1 b{color:var(--lime)}
+.lede{color:var(--dim);margin:8px 0 22px;max-width:34em}
+h2{font-size:22px;margin:26px 0 10px}
+.ex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ex label{position:relative}
+.ex input,.seg input{position:absolute;opacity:0;pointer-events:none}
+.ex span{display:block;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;min-height:72px}
+.ex b{display:block;font-weight:600;font-size:17px}
+.ex small{color:var(--dim);font-size:13px}
+.ex input:checked+span{border-color:var(--lime);background:#1f2617}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg label{flex:1;position:relative}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:10px;font-weight:600;font-size:15px;color:var(--dim)}
+.seg input:checked+span{background:#2c3424;color:var(--ink)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.cta{display:grid;gap:10px;margin-top:24px}
+.cta .btn{min-height:56px;font-size:18px}
+.tips{margin:0;padding:0;list-style:none;display:grid;gap:8px;color:var(--dim)}
+.tips li{display:flex;gap:10px}
+.tips li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--lime);margin-top:9px}
+#hist{display:grid;gap:6px}
+.hrow{display:flex;justify-content:space-between;gap:10px;background:var(--card);border-radius:12px;padding:10px 14px}
+.hrow span{color:var(--dim);font-size:14px}
+.foot{color:var(--dim);font-size:13px;margin-top:28px}
+#load{margin-top:14px;color:var(--dim);font-size:14px}
+#load i{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+#load i b{display:block;height:100%;width:0;background:var(--lime);transition:width .2s}
+.err{color:var(--red)}
+
+/* workout */
+#work{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#000}
+.bar{display:flex;align-items:center;gap:6px;padding:calc(6px + var(--st)) calc(8px + var(--sr)) 6px calc(8px + var(--sl));background:var(--bg)}
+.bar .t{flex:1;text-align:center}
+.bar .t b{display:block;font-weight:600}
+.bar .t small{color:var(--dim);font-size:13px}
+.icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
+.icon.off{color:var(--dim)}
+#stage{position:relative;overflow:hidden;background:#000}
+#stage video,#stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#stage video.mirror{transform:scaleX(-1)}
+.hud{position:absolute;inset:0;pointer-events:none;padding:12px}
+.reps{position:absolute;left:12px;top:10px;text-shadow:0 2px 10px #000}
+.reps small,.score small{display:block;font-size:13px;font-weight:600;color:#dfe6d6;text-transform:none}
+.reps .num{font-size:84px}
+.score{position:absolute;right:12px;top:10px;text-align:right;text-shadow:0 2px 10px #000}
+.score .num{font-size:56px}
+.pill{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:calc(100% - 24px);background:rgba(14,16,13,.86);border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:600;text-align:center;font-size:16px}
+.pill.good{border-color:var(--lime);color:var(--lime)}
+.pill.bad{border-color:var(--red);color:#ffd5d1}
+.center{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#dfe6d6;font-weight:600;text-shadow:0 2px 8px #000}
+.pop{animation:pop .35s ease-out}
+@keyframes pop{0%{transform:scale(1.35)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}}
+
+#panel{background:var(--bg);padding:10px calc(12px + var(--sr)) calc(10px + var(--sb)) calc(12px + var(--sl));display:grid;gap:10px;max-height:44dvh;overflow-y:auto}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tile{background:var(--card);border-radius:12px;padding:6px 10px}
+.tile small{display:block;color:var(--dim);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .num{font-size:26px}
+.card{background:var(--card);border-radius:14px;padding:10px 12px}
+.card h3{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--dim)}
+#graph{width:100%;height:96px;display:block}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:15px}
+.checks li{display:flex;gap:8px;align-items:center}
+.checks li i{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;color:#111}
+.ok i{background:var(--lime)} .no i{background:var(--red)}
+.no{color:#ffd5d1}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.chip{flex:none;background:#20241d;border-radius:10px;padding:4px 10px;font-size:14px;color:var(--dim)}
+.chip b{font-family:"Barlow Condensed";font-size:18px;margin-left:4px}
+.g{color:var(--lime)} .a{color:var(--amber)} .r{color:var(--red)}
+
+@media (orientation:landscape) and (min-width:700px){
+  #work{grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto minmax(0,1fr)}
+  .bar{grid-column:1/-1}
+  #panel{max-height:none;align-content:start}
+}
+
+/* summary */
+#sum{position:fixed;inset:0;background:rgba(0,0,0,.7);display:grid;place-items:end center;padding:12px;z-index:5}
+.sheet{width:100%;max-width:560px;background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:20px 18px calc(18px + var(--sb));max-height:90dvh;overflow-y:auto}
+.sheet h2{margin:0 0 12px;font-size:30px}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.big div{background:var(--card);border-radius:14px;padding:10px 12px}
+.big small{display:block;color:var(--dim);font-size:13px}
+.big .num{font-size:38px}
+.bars{display:grid;gap:10px;margin-bottom:16px}
+.bars div>span{display:flex;justify-content:space-between;font-size:15px}
+.bars i{display:block;height:8px;border-radius:4px;background:var(--line);margin-top:4px;overflow:hidden}
+.bars i b{display:block;height:100%;background:var(--lime)}
+</style>
+</head>
+<body>
+
+<section id="home">
+  <h1>Form <b>Coach</b></h1>
+  <p class="lede">Prop your phone up, start a set, and it counts your reps, scores every rep and tells you what to fix. Tracking runs on your phone; no video leaves it.</p>
+
+  <h2>Exercise</h2>
+  <div class="ex" id="exList"></div>
+
+  <h2>Camera</h2>
+  <div class="row2">
+    <div class="seg" role="radiogroup" aria-label="Camera">
+      <label><input type="radio" name="cam" value="user" checked><span>Front</span></label>
+      <label><input type="radio" name="cam" value="environment"><span>Back</span></label>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Tracking model">
+      <label><input type="radio" name="model" value="full" checked><span>Accurate</span></label>
+      <label><input type="radio" name="model" value="lite"><span>Fast</span></label>
+    </div>
+  </div>
+
+  <div class="cta">
+    <button class="btn primary" id="go"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>Start set</button>
+    <label class="btn ghost"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>Analyze a recorded video<input type="file" id="file" accept="video/*" hidden></label>
+  </div>
+  <div id="load" hidden><span id="loadTxt">Loading pose model…</span><i><b id="loadBar"></b></i></div>
+
+  <h2>Setup</h2>
+  <ul class="tips" id="tips"></ul>
+
+  <div id="histWrap" hidden>
+    <h2>Recent sets</h2>
+    <div id="hist"></div>
+  </div>
+
+  <p class="foot">Pose tracking by Google MediaPipe, running in your browser. Add to Home Screen from Safari's Share menu to use it like an app.</p>
+</section>
+
+<section id="work" hidden>
+  <div class="bar">
+    <button class="icon" id="end" aria-label="End set"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="t"><b id="exName"></b><small id="side">Finding you…</small></div>
+    <button class="icon" id="voice" aria-label="Voice coaching"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+    <button class="icon" id="flip" aria-label="Switch camera"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9 13a3 3 0 0 1 5.2-2M15 13a3 3 0 0 1-5.2 2M14 9.5V11h-1.5M10 16.5V15h1.5"/></svg></button>
+  </div>
+  <div id="stage">
+    <video id="vid" playsinline muted autoplay></video>
+    <canvas id="cv"></canvas>
+    <div class="hud">
+      <div class="reps"><small>Reps</small><div class="num" id="repN">0</div></div>
+      <div class="score"><small>Last rep</small><div class="num" id="scoreN">–</div></div>
+      <div class="center" id="msg">Starting camera…</div>
+      <div class="pill" id="tip" hidden></div>
+    </div>
+  </div>
+  <div id="panel">
+    <div class="tiles" id="tiles"></div>
+    <div class="card"><h3 id="gTitle">Angle, last 8 seconds</h3><canvas id="graph"></canvas></div>
+    <div class="card"><h3 id="ckTitle">Rep checks</h3><ul class="checks" id="checks"></ul></div>
+    <div class="chips" id="chips"></div>
+  </div>
+</section>
+
+<div id="sum" hidden>
+  <div class="sheet">
+    <h2 id="sumTitle">Set complete</h2>
+    <div class="big" id="sumBig"></div>
+    <div class="bars" id="sumBars"></div>
+    <div class="row2">
+      <button class="btn ghost" id="again">Another set</button>
+      <button class="btn primary" id="done">Done</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
